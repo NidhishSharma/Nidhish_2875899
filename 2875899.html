@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SecureIAM Dashboard</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Inter',sans-serif;
+    }
+
+    body{
+      background:#0b1020;
+      color:white;
+      display:flex;
+      min-height:100vh;
+      overflow:hidden;
+    }
+
+    .sidebar{
+      width:260px;
+      background:#121a33;
+      padding:25px;
+      border-right:1px solid rgba(255,255,255,0.08);
+    }
+
+    .logo{
+      font-size:24px;
+      font-weight:700;
+      margin-bottom:40px;
+      color:#4ea1ff;
+    }
+
+    .menu{
+      display:flex;
+      flex-direction:column;
+      gap:15px;
+    }
+
+    .menu button{
+      background:transparent;
+      border:none;
+      color:#cfd8ff;
+      padding:14px;
+      text-align:left;
+      border-radius:12px;
+      cursor:pointer;
+      transition:0.3s;
+      font-size:15px;
+    }
+
+    .menu button:hover,
+    .menu button.active{
+      background:#1d2b52;
+      color:white;
+    }
+
+    .main{
+      flex:1;
+      padding:30px;
+      overflow-y:auto;
+    }
+
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:30px;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+
+    .topbar h1{
+      font-size:30px;
+    }
+
+    .status{
+      padding:10px 18px;
+      background:#11331f;
+      border:1px solid #19c37d;
+      color:#19c37d;
+      border-radius:30px;
+      font-size:14px;
+    }
+
+    .cards{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:20px;
+      margin-bottom:30px;
+    }
+
+    .card{
+      background:#131d3d;
+      padding:25px;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,0.08);
+      transition:0.3s;
+    }
+
+    .card:hover{
+      transform:translateY(-4px);
+      box-shadow:0 0 20px rgba(78,161,255,0.2);
+    }
+
+    .card p{
+      color:#b6c4ff;
+      margin-bottom:10px;
+    }
+
+    .card h2{
+      font-size:32px;
+      color:#4ea1ff;
+    }
+
+    .section{
+      background:#131d3d;
+      border-radius:18px;
+      padding:25px;
+      border:1px solid rgba(255,255,255,0.08);
+      margin-bottom:25px;
+    }
+
+    .section h3{
+      margin-bottom:20px;
+      font-size:22px;
+      color:#4ea1ff;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+    }
+
+    th, td{
+      padding:15px;
+      text-align:left;
+      border-bottom:1px solid rgba(255,255,255,0.08);
+    }
+
+    th{
+      color:#8aa4ff;
+      font-weight:600;
+    }
+
+    .badge{
+      padding:7px 12px;
+      border-radius:20px;
+      font-size:13px;
+      font-weight:600;
+      display:inline-block;
+    }
+
+    .activeUser{
+      background:#123826;
+      color:#19c37d;
+    }
+
+    .inactiveUser{
+      background:#3d1d1d;
+      color:#ff7070;
+    }
+
+    .admin{
+      background:#3b1c4f;
+      color:#d18cff;
+    }
+
+    .analyst{
+      background:#2f2a11;
+      color:#ffd84d;
+    }
+
+    .viewer{
+      background:#1f2937;
+      color:#9ca3af;
+    }
+
+    .log-box{
+      height:240px;
+      overflow:auto;
+      background:#0e1630;
+      padding:18px;
+      border-radius:14px;
+      font-family:monospace;
+      line-height:1.8;
+      color:#9bd3ff;
+    }
+
+    .hidden{
+      display:none;
+    }
+
+    .footer{
+      margin-top:20px;
+      color:#7d8bb5;
+      font-size:14px;
+      text-align:center;
+    }
+
+    @media(max-width:900px){
+
+      body{
+        flex-direction:column;
+      }
+
+      .sidebar{
+        width:100%;
+      }
+
+      .menu{
+        flex-direction:row;
+        flex-wrap:wrap;
+      }
+
+      table{
+        display:block;
+        overflow-x:auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="sidebar">
+
+    <div class="logo">
+      🛡 SecureIAM
+    </div>
+
+    <div class="menu">
+      <button class="tabBtn active" onclick="showTab('dashboard',this)">
+        Dashboard
+      </button>
+
+      <button class="tabBtn" onclick="showTab('users',this)">
+        Users
+      </button>
+
+      <button class="tabBtn" onclick="showTab('logs',this)">
+        Security Logs
+      </button>
+
+      <button class="tabBtn" onclick="showTab('roles',this)">
+        Roles
+      </button>
+    </div>
+
+  </div>
+
+  <div class="main">
+
+    <div class="topbar">
+
+      <h1>
+        Identity & Access Management
+      </h1>
+
+      <div class="status">
+        ● System Secure
+      </div>
+
+    </div>
+
+    <!-- DASHBOARD -->
+
+    <div id="dashboard" class="tabContent">
+
+      <div class="cards">
+
+        <div class="card">
+          <p>Total Users</p>
+          <h2 id="userCount">5</h2>
+        </div>
+
+        <div class="card">
+          <p>Active Sessions</p>
+          <h2>12</h2>
+        </div>
+
+        <div class="card">
+          <p>Threat Alerts</p>
+          <h2>02</h2>
+        </div>
+
+        <div class="card">
+          <p>Failed Logins</p>
+          <h2>17</h2>
+        </div>
+
+      </div>
+
+      <div class="section">
+
+        <h3>System Overview</h3>
+
+        <p style="font-size:18px; line-height:1.8;">
+          <strong>Nidhish Sharma</strong><br>
+          Employee ID: <strong>2875899</strong>
+        </p>
+
+      </div>
+
+    </div>
+
+    <!-- USERS -->
+
+    <div id="users" class="tabContent hidden">
+
+      <div class="section">
+
+        <h3>User Directory</h3>
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Last Login</th>
+            </tr>
+          </thead>
+
+          <tbody id="userTable"></tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+    <!-- LOGS -->
+
+    <div id="logs" class="tabContent hidden">
+
+      <div class="section">
+
+        <h3>Security Activity Logs</h3>
+
+        <div class="log-box" id="logBox"></div>
+
+      </div>
+
+    </div>
+
+    <!-- ROLES -->
+
+    <div id="roles" class="tabContent hidden">
+
+      <div class="section">
+
+        <h3>Access Control Roles</h3>
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>Role</th>
+              <th>Permissions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr>
+              <td>Admin</td>
+              <td>Full infrastructure access</td>
+            </tr>
+
+            <tr>
+              <td>Security Analyst</td>
+              <td>Threat monitoring & audit reporting</td>
+            </tr>
+
+            <tr>
+              <td>Viewer</td>
+              <td>Read-only dashboard access</td>
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+    <div class="footer">
+      SecureIAM v1.0 | Cyber Security IAM Platform
+    </div>
+
+  </div>
+
+<script>
+
+const users = [
+
+  {
+    name:"Hardik",
+    role:"Admin",
+    status:"Active",
+    login:"2 mins ago"
+  },
+
+  {
+    name:"Sudhanshu",
+    role:"Security Analyst",
+    status:"Active",
+    login:"5 mins ago"
+  },
+
+  {
+    name:"Aaditya",
+    role:"Viewer",
+    status:"Inactive",
+    login:"1 hour ago"
+  },
+
+  {
+    name:"Faiz",
+    role:"Security Analyst",
+    status:"Active",
+    login:"10 mins ago"
+  },
+
+  {
+    name:"Pratyush",
+    role:"Admin",
+    status:"Active",
+    login:"30 secs ago"
+  }
+
+];
+
+const logs = [
+
+  "[SUCCESS] Hardik authenticated using MFA",
+  "[WARNING] Failed login attempt detected for Aaditya",
+  "[INFO] Faiz modified firewall permissions",
+  "[SUCCESS] Sudhanshu exported audit logs",
+  "[ALERT] Multiple SSH brute force attempts blocked",
+  "[SUCCESS] Pratyush granted temporary admin token"
+
+];
+
+function loadUsers(){
+
+  const table = document.getElementById("userTable");
+
+  users.forEach(user => {
+
+    let roleClass = "viewer";
+
+    if(user.role === "Admin"){
+      roleClass = "admin";
+    }
+
+    else if(user.role === "Security Analyst"){
+      roleClass = "analyst";
+    }
+
+    let statusClass =
+      user.status === "Active"
+      ? "activeUser"
+      : "inactiveUser";
+
+    table.innerHTML += `
+
+      <tr>
+
+        <td>${user.name}</td>
+
+        <td>
+          <span class="badge ${roleClass}">
+            ${user.role}
+          </span>
+        </td>
+
+        <td>
+          <span class="badge ${statusClass}">
+            ${user.status}
+          </span>
+        </td>
+
+        <td>${user.login}</td>
+
+      </tr>
+
+    `;
+  });
+}
+
+function loadLogs(){
+
+  const logBox = document.getElementById("logBox");
+
+  logs.forEach(log => {
+
+    const line = document.createElement("div");
+
+    line.innerHTML = "➜ " + log;
+
+    logBox.appendChild(line);
+
+  });
+}
+
+function showTab(id,btn){
+
+  document.querySelectorAll(".tabContent")
+  .forEach(tab => {
+    tab.classList.add("hidden");
+  });
+
+  document.getElementById(id)
+  .classList.remove("hidden");
+
+  document.querySelectorAll(".tabBtn")
+  .forEach(button => {
+    button.classList.remove("active");
+  });
+
+  btn.classList.add("active");
+}
+
+loadUsers();
+loadLogs();
+
+</script>
+
+</body>
+</html>
